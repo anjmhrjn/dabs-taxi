@@ -1,0 +1,25 @@
+resources:
+  volumes:
+    stream_source_files:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.bronze_schema.name}
+      name: ${var.source_vol_name}
+      comment: "Storage for source files"
+    
+    stream_incoming:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.bronze_schema.name}
+      name: ${var.incoming_vol_name}
+      comment: "Storage for simulated file arrivals"
+    
+    stream_checkpoint:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.bronze_schema.name}
+      name: ${var.checkpoint_vol_name}
+      comment: "Internal structured streaming tracking storage"
+    
+    stream_schema_evolution:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.bronze_schema.name}
+      name: ${var.schema_vol_name}
+      comment: "Inferred schema and evolution tracking"

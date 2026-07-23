@@ -1,0 +1,22 @@
+# The main pipeline for taxi_lakehouse
+
+resources:
+  jobs:
+    autoloader_stream:
+      name: taxi-autoloader
+      trigger:
+        file_arrival:
+          url: /Volumes/${resources.volumes.stream_incoming.catalog_name}/${resources.volumes.stream_incoming.schema_name}/${resources.volumes.stream_incoming.name}/
+        pause_status: ${var.trigger_status"}
+      tasks:
+        - task_key: stream_bronze
+          notebook_task:
+            notebook_path: ../src/stream/01_autoloader.py
+            base_parameters:
+              catalog: ${var.catalog}
+              source_schema: ${var.schema_env}_bronze
+              table_prefix: stream
+              source_volume: ${var.source_volume}
+              incoming_volume: ${var.incoming_volume}
+              checkpoint_volume: ${var.checkpoint_volume}
+              schema_volume: ${var.schema_volume}

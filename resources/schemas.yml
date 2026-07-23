@@ -1,0 +1,16 @@
+resources:
+  schemas:
+    bronze_schema:
+      catalog_name: ${var.catalog}
+      name: ${var.schema_prefix}_bronze
+      comment: "Ingestion layer for both batch and streaming taxi data"
+    
+    silver_schema:
+      catalog_name: ${var.catalog}
+      name: ${var.schema_prefix}_silver
+      comment: "Cleansed and enriched data for analytics and ML"
+
+    gold_schema:
+      catalog_name: ${var.catalog}
+      name: ${var.schema_prefix}_gold
+      comment: "Dimensions and fact table"

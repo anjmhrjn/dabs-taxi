@@ -1,0 +1,63 @@
+# This is a Declarative Automation Bundle definition for taxi_lakehouse.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: taxi_lakehouse
+  uuid: 3bd33186-e3b5-4353-be8c-64484bf8e518
+
+include:
+  - resources/*.yml
+
+# Variable declarations. These variables are assigned in the dev/prod targets below.
+variables:
+  catalog:
+    description: The name of the unity catalog
+    default: project_c
+  schema_prefix:
+    default: taxi
+  schema_env:
+    default: ${var.schema_prefix}
+  source_vol_name:
+    default: source_files
+  incoming_vol_name:
+    default: incoming
+  checkpoint_vol_name:
+    default: checkpoint
+  schema_vol_name:
+    default: schema
+  source_volume:
+    default: /Volumes/${var.catalog}/${var.schema_env}_bronze/${var.source_vol_name}
+  incoming_volume:
+    default: /Volumes/${var.catalog}/${var.schema_env}_bronze/${var.incoming_vol_name}
+  checkpoint_volume:
+    default: /Volumes/${var.catalog}/${var.schema_env}_bronze/${var.checkpoint_vol_name}
+  schema_volume:
+    default: /Volumes/${var.catalog}/${var.schema_env}_bronze/${var.schema_vol_name}
+  trigger_status:
+    default: PAUSED
+
+targets:
+  dev:
+    # The default target uses 'mode: development' to create a development copy.
+    # - Deployed resources get prefixed with '[dev my_user_name]'
+    # - Any job schedules and triggers are paused by default.
+    # See also https://docs.databricks.com/dev-tools/bundles/deployment-modes.html.
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-714a029d-224e.cloud.databricks.com
+    variables:
+      trigger_status: PAUSED
+      schema_env: "dev_${workspace.current_user.short_name}_${var.schema_prefix}"
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-714a029d-224e.cloud.databricks.com
+      # We explicitly deploy to /Workspace/Users/anjmhrjn1@gmail.com to make sure we only have a single copy.
+      root_path: /Workspace/Users/anjmhrjn1@gmail.com/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      schema_prefix: prod
+      trigger_status: UNPAUSED
+      schema_env: ${var.schema_prefix}
+    permissions:
+      - user_name: anjmhrjn1@gmail.com
+        level: CAN_MANAGE
